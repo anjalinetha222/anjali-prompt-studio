@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anjali Prompt Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b16;color:white;font-family:Arial,sans-serif}
+header{padding:20px 7%;display:flex;justify-content:space-between;align-items:center;background:#111426}
+.logo{font-size:20px;font-weight:bold;color:#a78bfa}
+nav a{color:white;text-decoration:none;margin-left:15px}
+.hero{text-align:center;padding:75px 20px;background:linear-gradient(135deg,#21164b,#101b35)}
+.hero h1{font-size:42px;margin:10px}
+.hero p{color:#c6c9dc;line-height:1.6}
+.btn{background:#9b7cff;color:#080a15;border:0;padding:13px 20px;border-radius:9px;font-weight:bold;cursor:pointer}
+section{padding:35px 7%}
+h2{color:#c4b5fd}
+.search{width:100%;padding:14px;border-radius:9px;border:1px solid #444;background:#171b2d;color:white;margin:15px 0}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.filters button{padding:10px 15px;background:#20253a;color:white;border:1px solid #414761;border-radius:20px;cursor:pointer}
+.filters button.active{background:#9b7cff;color:#080a15}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:17px}
+.card{background:#171b2d;border:1px solid #343b55;border-radius:14px;padding:20px}
+.card h3{color:#c4b5fd}
+.card p{color:#c2c6d7;line-height:1.6}
+.card button{background:#9b7cff;border:0;padding:10px 15px;border-radius:8px;cursor:pointer;font-weight:bold}
+.builder{background:#171b2d;border-radius:15px;padding:22px}
+select,input{padding:12px;border-radius:8px;background:#0d1120;color:white;border:1px solid #454c65;margin:7px 0;width:100%}
+.output{background:#0b0e19;padding:15px;border-radius:10px;line-height:1.6;min-height:90px;margin:15px 0;white-space:pre-wrap}
+footer{text-align:center;padding:25px;color:#aeb4c9;background:#111426}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">✦ ANJALI PROMPT STUDIO</div>
+<nav><a href="#library">Library</a><a href="#builder">Create</a></nav>
+</header>
+
+<div class="hero">
+<h1>Create Amazing AI Videos</h1>
+<p>Discover cinematic prompts. Copy, create and bring your imagination to life.</p>
+<a href="#library"><button class="btn">Explore Prompts</button></a>
+</div>
+
+<section id="library">
+<h2>🎬 AI Video Prompt Library</h2>
+<input class="search" id="search" placeholder="Search your video prompts..." oninput="showPrompts()">
+
+<div class="filters">
+<button class="active" onclick="filter('All',this)">All</button>
+<button onclick="filter('Horror',this)">Horror</button>
+<button onclick="filter('Cinematic',this)">Cinematic</button>
+<button onclick="filter('Action',this)">Action</button>
+<button onclick="filter('Fantasy',this)">Fantasy</button>
+<button onclick="filter('Nature',this)">Nature</button>
+</div>
+
+<div class="grid" id="cards"></div>
+</section>
+
+<section id="builder">
+<h2>✨ Create Your Own Prompt</h2>
+<div class="builder">
+<label>Video category</label>
+<select id="genre">
+<option>Horror thriller</option>
+<option>Cinematic movie</option>
+<option>Action adventure</option>
+<option>Fantasy</option>
+<option>Nature documentary</option>
+</select>
+
+<label>Location</label>
+<select id="place">
+<option>Old Indian hotel</option>
+<option>Dark forest</option>
+<option>Beautiful village</option>
+<option>Modern city</option>
+<option>Ancient palace</option>
+</select>
+
+<label>Camera movement</label>
+<select id="camera">
+<option>Slow cinematic camera movement</option>
+<option>Wide establishing shot</option>
+<option>Smooth tracking shot</option>
+<option>Aerial camera movement</option>
+</select>
+
+<button class="btn" onclick="createPrompt()">Generate Prompt</button>
+<div class="output" id="output">Your prompt will appear here.</div>
+<button class="btn" onclick="copyText('output')">Copy Prompt</button>
+</div>
+</section>
+
+<footer>
+<p>© 2026 Anjali Prompt Studio</p>
+<p>Made for creative people ❤️</p>
+</footer>
+
+<script>
+const prompts=[
+{title:"Mysterious Hotel",cat:"Horror",desc:"A mysterious hotel during heavy rainfall.",prompt:"A large mysterious old Indian hotel at night during heavy rainfall. Warm lights glow through the windows. A young woman carrying a suitcase walks towards the entrance. Cinematic camera movement, realistic rain, suspenseful atmosphere, photorealistic, vertical 9:16."},
+{title:"Dark Corridor",cat:"Horror",desc:"A suspenseful hotel corridor.",prompt:"A young woman stands in a long dark hotel corridor. A ceiling light flickers and a mysterious silhouette appears in the distance. Slow camera movement, cinematic shadows, realistic Indian supernatural thriller, vertical 9:16."},
+{title:"Rainy City",cat:"Cinematic",desc:"A beautiful cinematic city at night.",prompt:"A beautiful Indian city at night during heavy rain. Colourful lights reflect on wet roads. Cinematic wide shot, realistic environment, beautiful lighting, photorealistic, vertical 9:16."},
+{title:"Hero Entry",cat:"Action",desc:"A dramatic movie hero introduction.",prompt:"A fictional movie hero enters a dramatic street surrounded by mist. The camera slowly moves towards the character. Cinematic lighting, dramatic atmosphere, realistic movie visuals, vertical 9:16."},
+{title:"Magic Kingdom",cat:"Fantasy",desc:"A magical ancient kingdom.",prompt:"A magnificent ancient fantasy kingdom surrounded by mountains and clouds. Golden sunlight shines on a beautiful palace. Epic cinematic camera movement, detailed architecture, photorealistic, 16:9."},
+{title:"Beautiful Forest",cat:"Nature",desc:"A peaceful green forest.",prompt:"A beautiful green forest in the early morning. Sunlight passes through the trees, birds fly across the sky and gentle mist covers the ground. Smooth cinematic camera movement, realistic nature documentary, 16:9."}
+];
+
+let category="All";
+
+function showPrompts(){
+let q=document.getElementById("search").value.toLowerCase();
+let list=prompts.filter(p=>(category==="All"||p.cat===category)&&(p.title+" "+p.desc+" "+p.prompt).toLowerCase().includes(q));
+document.getElementById("cards").innerHTML=list.length?list.map((p,i)=>`
+<div class="card">
+<small>${p.cat}</small>
+<h3>${p.title}</h3>
+<p>${p.desc}</p>
+<button onclick="copyPrompt('${prompts.indexOf(p)}')">Copy Prompt</button>
+</div>`).join(""):'<p>No prompts found.</p>';
+}
+
+function filter(c,el){
+category=c;
+document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("active"));
+el.classList.add("active");
+showPrompts();
+}
+
+function copyPrompt(i){
+navigator.clipboard.writeText(prompts[i].prompt).then(()=>alert("Prompt copied!")).catch(()=>alert("Please select and copy the prompt manually."));
+}
+
+function createPrompt(){
+let g=document.getElementById("genre").value;
+let p=document.getElementById("place").value;
+let c=document.getElementById("camera").value;
+document.getElementById("output").textContent=
+"Create a "+g+" video set in "+p+". "+c+". Detailed cinematic lighting, realistic visuals, smooth natural movement, professional movie quality, vertical 9:16.";
+}
+
+function copyText(id){
+let t=document.getElementById(id).textContent;
+navigator.clipboard.writeText(t).then(()=>alert("Copied!")).catch(()=>alert("Copy unavailable. Please copy manually."));
+}
+
+showPrompts();
+</script>
+</body>
+</html>
